@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChatZona - Salas de Chat Gratis</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Scrollbars personalizados */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(156, 163, 175, 0.5); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(107, 114, 128, 0.8); }
+  </style>
+</head>
+<body class="bg-gray-100 text-gray-800 font-sans antialiased h-screen flex flex-col overflow-hidden">
+
+  <!-- ==================== VISTA 1: LOBBY / ENTRADA CHATZONA ==================== -->
+  <div id="lobby-view" class="flex-1 overflow-y-auto flex flex-col">
+    <!-- Barra superior naranja estilo ChatZona -->
+    <header class="bg-[#e85d1a] text-white shadow-md">
+      <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-full bg-white text-[#e85d1a] font-black flex items-center justify-center text-lg shadow">C</div>
+          <span class="text-2xl font-extrabold tracking-tight">ChatZona</span>
+        </div>
+        <nav class="flex flex-wrap gap-3 text-xs font-semibold uppercase tracking-wider opacity-95">
+          <button onclick="quickSelectRoom('#latinos')" class="hover:underline">🌎 Latinos</button>
+          <button onclick="quickSelectRoom('#amistad')" class="hover:underline">🤝 Amistad</button>
+          <button onclick="quickSelectRoom('#ocio')" class="hover:underline">🎮 Ocio</button>
+          <button onclick="quickSelectRoom('#amor')" class="hover:underline">❤️ Relaciones</button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Formulario de ingreso rápido -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-8">
+      <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 md:p-8 mb-8">
+        <h1 class="text-2xl md:text-3xl font-bold text-gray-800 mb-1"># Conéctate a ChatZona</h1>
+        <p class="text-sm text-gray-500 mb-6">Introduce tu apodo, elige una sala y comienza a chatear gratis sin registro.</p>
+
+        <form id="join-form" class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+          <div>
+            <label class="block text-xs font-bold uppercase text-gray-600 mb-1">Elige tu Nick (Apodo)</label>
+            <input type="text" id="nick-input" required maxlength="18" placeholder="Ej. Diego_07"
+              class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#189b6e] text-sm font-medium" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-gray-600 mb-1">Sala de Chat</label>
+            <select id="room-select"
+              class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#189b6e] text-sm font-medium bg-white">
+              <option value="#amistad">#amistad (Sala principal)</option>
+              <option value="#chatzona">#chatzona</option>
+              <option value="#amor">#amor</option>
+              <option value="#ocio">#ocio</option>
+              <option value="#latinos">#latinos</option>
+            </select>
+          </div>
+          <button type="submit"
+            class="w-full bg-[#189b6e] hover:bg-[#13805b] text-white font-bold py-2.5 px-6 rounded-lg shadow transition flex items-center justify-center gap-2 cursor-pointer">
+            <span>💬 CHATEAR AHORA</span>
+          </button>
+        </form>
+      </div>
+
+      <!-- Salas recomendadas -->
+      <h2 class="text-lg font-bold text-gray-700 mb-4 text-center">Salas de chat recomendadas</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div onclick="quickEnter('#amistad')" class="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm hover:shadow-md transition cursor-pointer group">
+          <div class="h-24 bg-sky-500 flex items-center justify-center text-4xl group-hover:scale-105 transition">🧑‍🤝‍🧑</div>
+          <div class="p-4">
+            <h3 class="font-bold text-gray-800"># Amistad</h3>
+            <p class="text-xs text-gray-500 mt-1">Conoce gente nueva y haz amigos en un ambiente relajado.</p>
+          </div>
+        </div>
+        <div onclick="quickEnter('#chatzona')" class="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm hover:shadow-md transition cursor-pointer group">
+          <div class="h-24 bg-orange-500 flex items-center justify-center text-4xl group-hover:scale-105 transition">🔥</div>
+          <div class="p-4">
+            <h3 class="font-bold text-gray-800"># ChatZona</h3>
+            <p class="text-xs text-gray-500 mt-1">La sala general más activa para hablar de cualquier tema.</p>
+          </div>
+        </div>
+        <div onclick="quickEnter('#ocio')" class="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm hover:shadow-md transition cursor-pointer group">
+          <div class="h-24 bg-indigo-500 flex items-center justify-center text-4xl group-hover:scale-105 transition">🎮</div>
+          <div class="p-4">
+            <h3 class="font-bold text-gray-800"># Ocio</h3>
+            <p class="text-xs text-gray-500 mt-1">Videojuegos, música, series, fútbol y entretenimiento.</p>
+          </div>
+        </div>
+        <div onclick="quickEnter('#amor')" class="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm hover:shadow-md transition cursor-pointer group">
+          <div class="h-24 bg-rose-500 flex items-center justify-center text-4xl group-hover:scale-105 transition">❤️</div>
+          <div class="p-4">
+            <h3 class="font-bold text-gray-800"># Amor</h3>
+            <p class="text-xs text-gray-500 mt-1">Conversaciones tranquilas para ligar o compartir historias.</p>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ==================== VISTA 2: SALA DE CHAT (3 COLUMNAS) ==================== -->
+  <div id="chat-view" class="hidden flex-1 flex flex-col h-screen overflow-hidden">
+    <!-- Barra superior del chat -->
+    <header class="bg-[#23272a] text-white px-4 py-2.5 flex items-center justify-between border-b border-gray-700 shrink-0">
+      <div class="flex items-center gap-3">
+        <span class="bg-[#e85d1a] text-white font-black px-2.5 py-0.5 rounded text-sm">ChatZona</span>
+        <span id="current-channel-title" class="font-bold text-base text-emerald-400">#amistad</span>
+        <span id="private-badge" class="hidden bg-purple-600 text-xs px-2 py-0.5 rounded-full font-semibold">Privado</span>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <!-- Botón limpiar multimedia -->
+        <button onclick="purgeMediaOnly()" title="Borra todos los audios y videos y deja solo el texto"
+          class="bg-amber-600/20 hover:bg-amber-600/40 text-amber-300 border border-amber-500/40 text-xs font-semibold px-3 py-1.5 rounded-lg transition cursor-pointer">
+          🧹 Limpiar multimedia
+        </button>
+        <!-- Botón salir -->
+        <button onclick="leaveChat()"
+          class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition cursor-pointer">
+          Salir
+        </button>
+      </div>
+    </header>
+
+    <!-- Navegación móvil (Solo visible en pantallas pequeñas) -->
+    <div class="flex md:hidden bg-[#2c2f33] text-gray-300 text-xs font-bold border-b border-gray-700 shrink-0">
+      <button onclick="setMobileTab('rooms')" id="tab-rooms" class="flex-1 py-2 text-center border-b-2 border-transparent">Salas</button>
+      <button onclick="setMobileTab('chat')" id="tab-chat" class="flex-1 py-2 text-center border-b-2 border-emerald-400 text-white">Chat</button>
+      <button onclick="setMobileTab('users')" id="tab-users" class="flex-1 py-2 text-center border-b-2 border-transparent">Usuarios (<span id="mobile-user-count">0</span>)</button>
+    </div>
+
+    <!-- Contenedor principal 3 columnas -->
+    <div class="flex-1 flex overflow-hidden">
+
+      <!-- COLUMNA IZQUIERDA: SALAS Y PRIVADOS -->
+      <aside id="col-rooms" class="hidden md:flex w-full md:w-60 bg-[#2c2f33] text-gray-200 flex-col border-r border-gray-700 shrink-0">
+        <div class="p-3 border-b border-gray-700 flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-gray-400">Listado de Salas</span>
+          <button onclick="createNewRoom()" class="text-xs bg-emerald-600 hover:bg-emerald-500 text-white px-2 py-0.5 rounded font-bold cursor-pointer">+ Sala</button>
+        </div>
+        <div id="rooms-list" class="flex-1 overflow-y-auto p-2 space-y-1"></div>
+
+        <!-- Sección de chats privados abiertos -->
+        <div class="p-3 border-t border-gray-700">
+          <span class="text-xs font-bold uppercase tracking-wider text-gray-400 block mb-2">Privados abiertos</span>
+          <div id="private-list" class="space-y-1 max-h-36 overflow-y-auto text-xs text-gray-400">
+            <p class="italic text-gray-500">Haz clic en un usuario para hablar en privado.</p>
+          </div>
+        </div>
+
+        <div class="p-3 bg-[#23272a] border-t border-gray-700 text-xs flex items-center justify-between">
+          <span>Conectado como: <strong id="my-nick-label" class="text-emerald-400"></strong></span>
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block"></span>
+        </div>
+      </aside>
+
+      <!-- COLUMNA CENTRAL: MENSAJES Y BARRA DE ENVÍO -->
+      <section id="col-chat" class="flex-1 flex flex-col bg-white min-w-0">
+        <!-- Aviso de privacidad efímera -->
+        <div class="bg-amber-50 border-b border-amber-200 px-4 py-1.5 text-[11px] text-amber-800 flex items-center justify-between">
+          <span>🔒 <strong>Modo Efímero:</strong> Los audios y videos se muestran minimizados y se eliminan al cambiar de sala o limpiar el chat (solo queda el texto).</span>
+        </div>
+
+        <!-- Área de mensajes -->
+        <div id="messages-container" class="flex-1 overflow-y-auto p-4 space-y-3 bg-gray-50"></div>
+
+        <!-- Barra de grabación activa (oculta por defecto) -->
+        <div id="recording-bar" class="hidden bg-red-50 border-t border-red-200 px-4 py-2 flex items-center justify-between">
+          <div class="flex items-center gap-2 text-red-600 text-xs font-bold">
+            <span class="w-2.5 h-2.5 rounded-full bg-red-600 animate-ping"></span>
+            <span>Grabando nota de voz... <span id="rec-timer">00:00</span></span>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="cancelAudioRecording()" class="text-xs text-gray-600 hover:underline px-2 py-1">Cancelar</button>
+            <button onclick="stopAndSendAudio()" class="bg-red-600 text-white text-xs font-bold px-3 py-1 rounded-lg">Enviar Audio</button>
+          </div>
+        </div>
+
+        <!-- Barra inferior para escribir y enviar multimedia -->
+        <div class="p-3 bg-white border-t border-gray-200 flex items-center gap-2 shrink-0">
+          <!-- Botón Emoji rápido -->
+          <button type="button" onclick="insertQuickEmoji()" title="Insertar emoji"
+            class="p-2 text-gray-500 hover:text-amber-500 hover:bg-gray-100 rounded-lg transition cursor-pointer text-lg">
+            😊
+          </button>
+
+          <!-- Botón Grabar / Simular Audio Corto -->
+          <button type="button" onclick="startAudioRecording()" title="Enviar audio corto efímero"
+            class="p-2 text-gray-600 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition cursor-pointer text-lg">
+            🎤
+          </button>
+
+          <!-- Botón Subir Video Corto -->
+          <label title="Enviar video corto efímero"
+            class="p-2 text-gray-600 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition cursor-pointer text-lg">
+            🎥
+            <input type="file" id="video-upload" accept="video/*" class="hidden" onchange="handleVideoUpload(event)" />
+          </label>
+
+          <!-- Input de texto -->
+          <form id="message-form" class="flex-1 flex gap-2">
+            <input type="text" id="message-input" autocomplete="off" placeholder="Escribe un mensaje en la sala..."
+              class="flex-1 px-3.5 py-2 bg-gray-100 border border-gray-300 rounded-lg text-sm focus:outline-none focus:bg-white focus:ring-2 focus:ring-emerald-500" />
+            <button type="submit"
+              class="bg-[#189b6e] hover:bg-[#13805b] text-white font-bold px-4 py-2 rounded-lg text-sm transition cursor-pointer">
+              Enviar
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- COLUMNA DERECHA: USUARIOS CONECTADOS -->
+      <aside id="col-users" class="hidden md:flex w-full md:w-56 bg-gray-100 border-l border-gray-200 flex-col shrink-0">
+        <div class="p-3 border-b border-gray-200 bg-white">
+          <span class="text-xs font-bold uppercase text-gray-600">Usuarios (<span id="user-count">0</span>)</span>
+        </div>
+        <div id="users-list" class="flex-1 overflow-y-auto p-2 space-y-1"></div>
+      </aside>
+
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT ==================== -->
+  <script>
+    // Estado global de la aplicación
+    let myNick = '';
+    let activeChannel = '#amistad'; // Puede ser '#sala' o 'priv:Usuario'
+    let isPrivate = false;
+
+    // Salas y mensajes almacenados en memoria
+    const rooms = ['#amistad', '#chatzona', '#amor', '#ocio', '#latinos'];
+    const privateChats = new Set();
+
+    // Estructura: { '#amistad': [ { id, sender, color, text, mediaType, mediaUrl, mediaName, expanded, time, isSystem } ] }
+    const chatHistory = {
+      '#amistad': [
+        { id: 1, sender: 'Mauro_1', color: 'text-blue-600', text: '¡Buenas noches a todos en la sala!', time: '21:40' },
+        { id: 2, sender: 'Sabrina_19', color: 'text-pink-600', text: 'Holaa, ¿de qué país se conectan hoy?', time: '21:41' },
+        { id: 3, sender: 'Enrico', color: 'text-emerald-600', text: 'Saludos desde Lima 👋', time: '21:42' }
+      ],
+      '#chatzona': [
+        { id: 4, sender: 'Admin_Zona', color: 'text-orange-600', text: 'Bienvenidos a #chatzona. Recuerden respetar las normas.', time: '21:30' }
+      ],
+      '#amor': [
+        { id: 5, sender: 'Lucia_24', color: 'text-rose-600', text: 'Alguien para charlar tranquilo un rato?', time: '21:35' }
+      ],
+      '#ocio': [
+        { id: 6, sender: 'GamerPro', color: 'text-indigo-600', text: '¿Alguien jugando Valorant o Pokémon hoy?', time: '21:38' }
+      ],
+      '#latinos': [
+        { id: 7, sender: 'Mateo_AR', color: 'text-sky-600', text: 'Buenas noches Latinoamérica!', time: '21:39' }
+      ]
+    };
+
+    // Usuarios simulados por sala
+    const roomUsers = {
+      '#amistad': ['Mauro_1', 'Sabrina_19', 'Enrico', 'Paz19', 'ProfeNICO35', 'NaYlea', 'Jose'],
+      '#chatzona': ['Admin_Zona', 'Reaper', 'Marian', 'Eros', 'ikaL'],
+      '#amor': ['Lucia_24', 'Carlos_M', 'Valeria'],
+      '#ocio': ['GamerPro', 'SovaMain', 'Kratos_PE'],
+      '#latinos': ['Mateo_AR', 'Camila_CO', 'Luis_MX']
+    };
+
+    const userColors = ['text-blue-600', 'text-emerald-600', 'text-purple-600', 'text-rose-600', 'text-amber-600', 'text-indigo-600'];
+
+    // --- FUNCIONES DE LOBBY ---
+    function quickSelectRoom(room) {
+      document.getElementById('room-select').value = room;
+      document.getElementById('nick-input').focus();
+    }
+
+    function quickEnter(room) {
+      const nickInput = document.getElementById('nick-input');
+      if (!nickInput.value.trim()) {
+        nickInput.value = 'Invitado_' + Math.floor(100 + Math.random() * 900);
+      }
+      document.getElementById('room-select').value = room;
+      enterChat(nickInput.value.trim(), room);
+    }
+
+    document.getElementById('join-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const nick = document.getElementById('nick-input').value.trim();
+      const room = document.getElementById('room-select').value;
+      if (!nick) return;
+      enterChat(nick, room);
+    });
+
+    function enterChat(nick, room) {
+      myNick = nick;
+      document.getElementById('my-nick-label').textContent = myNick;
+      document.getElementById('lobby-view').classList.add('hidden');
+      document.getElementById('chat-view').classList.remove('hidden');
+
+      // Agregar mi nick a las salas
+      rooms.forEach(r => {
+        if (!roomUsers[r].includes(myNick)) roomUsers[r].unshift(myNick);
+      });
+
+      switchChannel(room, false);
+    }
+
+    function leaveChat() {
+      // Destruir toda la multimedia al salir
+      purgeAllMedia();
+      document.getElementById('chat-view').classList.add('hidden');
+      document.getElementById('lobby-view').classList.remove('hidden');
+    }
+
+    // --- CAMBIO DE SALAS Y PRIVADOS ---
+    function switchChannel(target, privateMode = false) {
+      // Al cambiar de sala o cerrar chat, limpiamos los archivos multimedia de la sesión anterior
+      purgeAllMedia();
+
+      activeChannel = target;
+      isPrivate = privateMode;
+
+      if (!chatHistory[activeChannel]) {
+        chatHistory[activeChannel] = [];
+      }
+
+      // Si es sala pública, añadir mensaje de entrada
+      if (!isPrivate) {
+        const alreadyEntered = chatHistory[activeChannel].some(m => m.isSystem && m.text.includes(`${myNick} ha entrado`));
+        if (!alreadyEntered) {
+          chatHistory[activeChannel].push({
+            id: Date.now(),
+            isSystem: true,
+            text: `→ ${myNick} ha entrado en ${activeChannel}`,
+            time: getCurrentTime()
+          });
+        }
+      }
+
+      document.getElementById('current-channel-title').textContent = isPrivate ? `@${target}` : target;
+      document.getElementById('private-badge').classList.toggle('hidden', !isPrivate);
+      document.getElementById('message-input').placeholder = isPrivate
+        ? `Mensaje privado para ${target}...`
+        : `Escribe un mensaje en ${target}...`;
+
+      renderRooms();
+      renderPrivateList();
+      renderUsers();
+      renderMessages();
+      setMobileTab('chat');
+    }
+
+    function openPrivateChat(user) {
+      if (user === myNick) return;
+      privateChats.add(user);
+      switchChannel(user, true);
+    }
+
+    function closePrivateChat(e, user) {
+      e.stopPropagation();
+      // Eliminar historial y multimedia de ese privado
+      delete chatHistory[user];
+      privateChats.delete(user);
+      if (isPrivate && activeChannel === user) {
+        switchChannel('#amistad', false);
+      } else {
+        renderPrivateList();
+      }
+    }
+
+    function createNewRoom() {
+      const name = prompt('Nombre de la nueva sala (ejemplo: #peru):');
+      if (!name) return;
+      const formatted = name.startsWith('#') ? name.toLowerCase().replace(/\s+/g, '') : '#' + name.toLowerCase().replace(/\s+/g, '');
+      if (!rooms.includes(formatted)) {
+        rooms.push(formatted);
+        roomUsers[formatted] = [myNick, 'Bot_Bienvenida'];
+        chatHistory[formatted] = [
+          { id: Date.now(), isSystem: true, text: `Sala ${formatted} creada por ${myNick}`, time: getCurrentTime() }
+        ];
+      }
+      switchChannel(formatted, false);
+    }
+
+    // --- RENDERIZADO DE COLUMNAS ---
+    function renderRooms() {
+      const container = document.getElementById('rooms-list');
+      container.innerHTML = rooms.map(room => {
+        const active = !isPrivate && activeChannel === room;
+        const count = (chatHistory[room] || []).length;
+        return `
+          <button onclick="switchChannel('${room}', false)"
+            class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium transition cursor-pointer ${
+              active ? 'bg-[#189b6e] text-white font-bold' : 'text-gray-300 hover:bg-gray-700'
+            }">
+            <span>${room}</span>
+            <span class="text-[11px] px-1.5 py-0.5 rounded-full ${active ? 'bg-black/25 text-white' : 'bg-gray-700 text-gray-300'}">${count}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderPrivateList() {
+      const container = document.getElementById('private-list');
+      if (privateChats.size === 0) {
+        container.innerHTML = `<p class="italic text-gray-500">Haz clic en un usuario para hablar en privado.</p>`;
+        return;
+      }
+      container.innerHTML = Array.from(privateChats).map(user => {
+        const active = isPrivate && activeChannel === user;
+        return `
+          <div onclick="switchChannel('${user}', true)"
+            class="flex items-center justify-between px-2.5 py-1.5 rounded-lg cursor-pointer ${
+              active ? 'bg-purple-600 text-white font-bold' : 'bg-gray-700/60 text-gray-200 hover:bg-gray-700'
+            }">
+            <span class="truncate">@${user}</span>
+            <button onclick="closePrivateChat(event, '${user}')" class="text-xs hover:text-red-300 ml-2 font-bold" title="Cerrar y borrar multimedia">✕</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderUsers() {
+      const currentRoom = isPrivate ? '#amistad' : activeChannel;
+      const users = roomUsers[currentRoom] || [myNick];
+      document.getElementById('user-count').textContent = users.length;
+      document.getElementById('mobile-user-count').textContent = users.length;
+
+      const container = document.getElementById('users-list');
+      container.innerHTML = users.map(user => {
+        const isMe = user === myNick;
+        return `
+          <button onclick="openPrivateChat('${user}')"
+            class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium text-left transition ${
+              isMe ? 'bg-emerald-50 text-emerald-800 font-bold cursor-default' : 'hover:bg-white text-gray-700 cursor-pointer'
+            }">
+            <div class="flex items-center gap-2 truncate">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+              <span class="truncate">${user} ${isMe ? '(Tú)' : ''}</span>
+            </div>
+            ${!isMe ? '<span class="text-[10px] text-gray-400">💬</span>' : ''}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderMessages() {
+      const container = document.getElementById('messages-container');
+      const msgs = chatHistory[activeChannel] || [];
+
+      container.innerHTML = msgs.map(msg => {
+        if (msg.isSystem) {
+          return `
+            <div class="text-center text-xs text-emerald-700 bg-emerald-50/80 py-1 px-3 rounded-full w-fit mx-auto">
+              ${msg.text} <span class="text-[10px] text-gray-400 ml-1">${msg.time}</span>
+            </div>
+          `;
+        }
+
+        // Bloque multimedia minimizado / expandible
+        let mediaHtml = '';
+        if (msg.mediaType === 'audio') {
+          mediaHtml = `
+            <div class="mt-1.5">
+              ${!msg.expanded ? `
+                <button onclick="toggleMedia(${msg.id})"
+                  class="inline-flex items-center gap-2 bg-emerald-100 hover:bg-emerald-200 text-emerald-900 border border-emerald-300 px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer">
+                  <span>🎤 Audio corto (${msg.duration || '0:04'})</span>
+                  <span class="underline text-[11px]">Clic para reproducir</span>
+                </button>
+              ` : `
+                <div class="bg-white border border-emerald-300 rounded-lg p-2 shadow-sm max-w-xs">
+                  <div class="flex items-center justify-between text-[11px] text-gray-500 mb-1">
+                    <span>🎤 Nota de voz efímera</span>
+                    <button onclick="toggleMedia(${msg.id})" class="text-emerald-700 font-bold hover:underline cursor-pointer">Minimizar</button>
+                  </div>
+                  <audio controls autoplay src="${msg.mediaUrl}" class="w-full h-8"></audio>
+                </div>
+              `}
+            </div>
+          `;
+        } else if (msg.mediaType === 'video') {
+          mediaHtml = `
+            <div class="mt-1.5">
+              ${!msg.expanded ? `
+                <button onclick="toggleMedia(${msg.id})"
+                  class="inline-flex items-center gap-2 bg-indigo-100 hover:bg-indigo-200 text-indigo-900 border border-indigo-300 px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer">
+                  <span>▶ Video corto (${msg.mediaName || 'clip.mp4'})</span>
+                  <span class="underline text-[11px]">Clic para ver</span>
+                </button>
+              ` : `
+                <div class="bg-black rounded-lg overflow-hidden shadow-md max-w-[260px] border border-gray-300">
+                  <div class="bg-gray-900 text-white px-2.5 py-1 flex items-center justify-between text-[11px]">
+                    <span class="truncate">🎥 ${msg.mediaName || 'Video corto'}</span>
+                    <button onclick="toggleMedia(${msg.id})" class="text-indigo-300 font-bold hover:underline ml-2 cursor-pointer">Minimizar</button>
+                  </div>
+                  <video controls autoplay src="${msg.mediaUrl}" class="w-full max-h-48 object-contain bg-black"></video>
+                </div>
+              `}
+            </div>
+          `;
+        }
+
+        return `
+          <div class="bg-white px-3.5 py-2 rounded-lg shadow-xs border border-gray-100 text-sm">
+            <div class="flex items-baseline justify-between gap-2">
+              <div>
+                <span class="font-bold ${msg.color || 'text-gray-800'} cursor-pointer hover:underline" onclick="openPrivateChat('${msg.sender}')">${msg.sender}:</span>
+                ${msg.text ? `<span class="text-gray-800 ml-1 break-words">${escapeHtml(msg.text)}</span>` : ''}
+              </div>
+              <span class="text-[10px] text-gray-400 shrink-0">${msg.time}</span>
+            </div>
+            ${mediaHtml}
+          </div>
+        `;
+      }).join('');
+
+      container.scrollTop = container.scrollHeight;
+    }
+
+    // --- ENVÍO DE TEXTO Y RESPUESTA SIMULADA ---
+    document.getElementById('message-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('message-input');
+      const text = input.value.trim();
+      if (!text) return;
+
+      addMessage({
+        sender: myNick,
+        color: 'text-emerald-700',
+        text: text
+      });
+
+      input.value = '';
+      simulateReply();
+    });
+
+    function addMessage(msgObj) {
+      if (!chatHistory[activeChannel]) chatHistory[activeChannel] = [];
+      chatHistory[activeChannel].push({
+        id: Date.now() + Math.random(),
+        time: getCurrentTime(),
+        expanded: false,
+        ...msgObj
+      });
+      renderMessages();
+      renderRooms();
+    }
+
+    function simulateReply() {
+      const currentTarget = activeChannel;
+      const currentPriv = isPrivate;
+      setTimeout(() => {
+        const users = currentPriv ? [currentTarget] : (roomUsers[currentTarget] || []).filter(u => u !== myNick);
+        if (users.length === 0) return;
+        const randomUser = users[Math.floor(Math.random() * users.length)];
+        const replies = [
+          '¡Qué buena onda! 👋',
+          'Totalmente de acuerdo contigo.',
+          '¿Desde dónde escribes?',
+          'Jajaja buen punto 😄',
+          'Bienvenido al chat!'
+        ];
+        const randomText = replies[Math.floor(Math.random() * replies.length)];
+        const color = userColors[Math.floor(Math.random() * userColors.length)];
+
+        if (!chatHistory[currentTarget]) chatHistory[currentTarget] = [];
+        chatHistory[currentTarget].push({
+          id: Date.now() + Math.random(),
+          sender: randomUser,
+          color: color,
+          text: randomText,
+          time: getCurrentTime()
+        });
+
+        if (activeChannel === currentTarget) renderMessages();
+        renderRooms();
+      }, 1200);
+    }
+
+    // --- MULTIMEDIA EFÍMERA (AUDIO Y VIDEO MINIMIZADOS) ---
+    function toggleMedia(msgId) {
+      const msgs = chatHistory[activeChannel] || [];
+      const target = msgs.find(m => m.id === msgId);
+      if (target) {
+        target.expanded = !target.expanded;
+        renderMessages();
+      }
+    }
+
+    // Limpia multimedia solo en la sala actual dejando el texto
+    function purgeMediaOnly() {
+      const msgs = chatHistory[activeChannel] || [];
+      msgs.forEach(m => {
+        if (m.mediaUrl) {
+          URL.revokeObjectURL(m.mediaUrl);
+          delete m.mediaUrl;
+          delete m.mediaType;
+          m.text = (m.text ? m.text + ' ' : '') + '[Archivo multimedia eliminado]';
+        }
+      });
+      renderMessages();
+    }
+
+    // Destruye todos los archivos multimedia de todas las salas
+    function purgeAllMedia() {
+      Object.keys(chatHistory).forEach(channel => {
+        chatHistory[channel].forEach(m => {
+          if (m.mediaUrl) {
+            URL.revokeObjectURL(m.mediaUrl);
+            delete m.mediaUrl;
+            delete m.mediaType;
+            m.text = (m.text ? m.text + ' ' : '') + '[Multimedia expirada]';
+          }
+        });
+      });
+    }
+
+    // Grabación de audio real (o simulada si no hay micrófono)
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let recInterval = null;
+    let recSeconds = 0;
+
+    async function startAudioRecording() {
+      document.getElementById('recording-bar').classList.remove('hidden');
+      recSeconds = 0;
+      document.getElementById('rec-timer').textContent = '00:00';
+      recInterval = setInterval(() => {
+        recSeconds++;
+        const mins = String(Math.floor(recSeconds / 60)).padStart(2, '0');
+        const secs = String(recSeconds % 60).padStart(2, '0');
+        document.getElementById('rec-timer').textContent = `${mins}:${secs}`;
+      }, 1000);
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        mediaRecorder = new MediaRecorder(stream);
+        audioChunks = [];
+        mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+        mediaRecorder.start();
+      } catch (err) {
+        // Si no se concede permiso de micrófono, se permite envío de prueba
+        mediaRecorder = null;
+      }
+    }
+
+    function cancelAudioRecording() {
+      clearInterval(recInterval);
+      document.getElementById('recording-bar').classList.add('hidden');
+      if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+        mediaRecorder.stop();
+      }
+    }
+
+    function stopAndSendAudio() {
+      clearInterval(recInterval);
+      document.getElementById('recording-bar').classList.add('hidden');
+      const durationStr = document.getElementById('rec-timer').textContent;
+
+      if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+        mediaRecorder.onstop = () => {
+          const blob = new Blob(audioChunks, { type: 'audio/webm' });
+          const url = URL.createObjectURL(blob);
+          addMessage({
+            sender: myNick,
+            color: 'text-emerald-700',
+            mediaType: 'audio',
+            mediaUrl: url,
+            duration: durationStr
+          });
+        };
+        mediaRecorder.stop();
+      } else {
+        // Audio de demostración si el navegador bloquea micrófono en vista previa
+        addMessage({
+          sender: myNick,
+          color: 'text-emerald-700',
+          mediaType: 'audio',
+          mediaUrl: '',
+          duration: durationStr || '0:03'
+        });
+      }
+    }
+
+    // Subida de video corto local en memoria (Blob URL)
+    function handleVideoUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const videoUrl = URL.createObjectURL(file);
+      addMessage({
+        sender: myNick,
+        color: 'text-emerald-700',
+        mediaType: 'video',
+        mediaUrl: videoUrl,
+        mediaName: file.name
+      });
+      event.target.value = '';
+    }
+
+    // --- UTILIDADES ---
+    function insertQuickEmoji() {
+      const emojis = ['😄', '🔥', '👋', '❤️', '😂', '⚽', '🎵', '😎'];
+      const input = document.getElementById('message-input');
+      input.value += emojis[Math.floor(Math.random() * emojis.length)];
+      input.focus();
+    }
+
+    function setMobileTab(tab) {
+      const cols = {
+        rooms: document.getElementById('col-rooms'),
+        chat: document.getElementById('col-chat'),
+        users: document.getElementById('col-users')
+      };
+      const tabs = {
+        rooms: document.getElementById('tab-rooms'),
+        chat: document.getElementById('tab-chat'),
+        users: document.getElementById('tab-users')
+      };
+
+      Object.keys(cols).forEach(key => {
+        if (key === tab) {
+          cols[key].classList.remove('hidden');
+          cols[key].classList.add('flex');
+          tabs[key].classList.add('border-emerald-400', 'text-white');
+          tabs[key].classList.remove('border-transparent');
+        } else {
+          cols[key].classList.add('hidden');
+          cols[key].classList.remove('flex');
+          tabs[key].classList.remove('border-emerald-400', 'text-white');
+          tabs[key].classList.add('border-transparent');
+        }
+      });
+    }
+
+    function getCurrentTime() {
+      const now = new Date();
+      return now.toTimeString().slice(0, 5);
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+  </script>
+</body>
+</html>
